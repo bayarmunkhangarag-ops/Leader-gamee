@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Чи ямар удирдагч вэ?</title>
+<style>
+:root{--bg:#07061a;--card:rgba(18,16,48,.82);--tx:#eceaff;--mu:#9d9bc8;--c1:#00e5ff;--c2:#ff3df2;--bd:rgba(0,229,255,.35);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;min-height:100vh}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:22px 16px 48px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:24px;box-shadow:0 0 28px rgba(0,229,255,.18),inset 0 0 24px rgba(255,61,242,.07);backdrop-filter:blur(6px);animation:in .4s}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-size:28px;margin:0 0 10px;line-height:1.2;background:linear-gradient(90deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:19px;margin:0 0 16px;line-height:1.45;font-weight:500}
+p{margin:0 0 12px;color:var(--mu)}
+.emo{font-size:54px;margin-bottom:6px}
+button{font:inherit;cursor:pointer}
+.go{background:linear-gradient(90deg,var(--c1),var(--c2));color:#07061a;border:0;border-radius:12px;padding:13px 24px;font-weight:700;margin-top:8px}
+.opt{display:block;width:100%;text-align:left;background:rgba(255,255,255,.04);color:var(--tx);border:1.5px solid rgba(157,155,200,.35);border-radius:12px;padding:13px 15px;margin-bottom:10px;transition:.15s}
+.opt:hover,.opt:focus{border-color:var(--c1);box-shadow:0 0 14px rgba(0,229,255,.35);outline:0;transform:translateX(3px)}
+.bar{height:5px;background:rgba(157,155,200,.25);border-radius:5px;margin-bottom:16px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width .3s}
+.meta{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--c1);margin-bottom:8px}
+.story{border-left:3px solid var(--c2);padding-left:12px;color:var(--tx);margin-bottom:16px}
+.tag{display:inline-block;border:1px solid var(--c2);color:var(--c2);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700;margin-bottom:10px}
+h3{font-size:14px;margin:16px 0 6px;color:var(--c1)}
+ul{padding-left:20px;margin:0 0 10px}li{margin-bottom:4px}
+.sec{background:transparent;color:var(--c1);border:1.5px solid var(--c1);border-radius:12px;padding:11px 20px;font-weight:600;margin-top:10px}
+.twin{background:rgba(255,61,242,.1);border:1px dashed var(--c2);border-radius:12px;padding:12px 14px;margin:14px 0}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<main><div id="app" class="card"></div></main>
+<script>
+var T={
+A:{n:"Чингис хаан",e:"⚔️",t:"Авторитар удирдагч",s:"Чи тодорхой тушаал, хатуу сахилга, хурдан шийдвэрээр багаа ялалт руу хөтөлдөг командлагч юм. Чингис хаан арван, зуун, мянгатын тогтолцоогоор Монголын армийг хэн ч дийлэхгүй хүч болгосон шиг чи ч эмх замбараагүй байдлыг тэр дор нь цэгцэлнэ.",
+ st:["Хямралын үед тод, шийдэмгий","Хариуцлагыг эр зоригтой үүрнэ","Багийг хурдан хөдөлгөнө"],wk:["Багийн санал үл тоогдож болно","Хүмүүс санаачилга гаргахаа болих эрсдэлтэй"],tip:"Шийдэхээсээ өмнө дор хаяж нэг хүнээс санал асуугаарай."},
+D:{n:"Нельсон Мандела",e:"🕊️",t:"Ардчилсан удирдагч",s:"Чи багаа сонсож, хүн бүрийн саналыг тооцож, зөвшилцөлд хүргэдэг удирдагч юм. Мандела хуучин дайснуудаа ч нэг ширээнд суулган үндэстнээ нэгтгэсэн шиг чи ч эв нэгдэл, итгэлцлийг бүтээнэ.",
+ st:["Багийн гишүүд үнэлэгдсэн мэт санагдана","Олон өнцгөөс харж чадна","Итгэл, эв нэгдлийг бэхжүүлнэ"],wk:["Шийдвэр удаан гарч болно","Санал зөрөх үед түгжирч магадгүй"],tip:"Яаралтай үед шийдвэрийг хэн гаргахаа урьдчилан тохирч аваарай."},
+L:{n:"Өгөдэй хаан",e:"🌌",t:"Чөлөөт удирдагч",s:"Чи чадвартай хүмүүсэд итгэж, ажлыг нь даатган, өөрсдөд нь орон зай өгдөг удирдагч юм. Өгөдэй хаан чадварлаг жанжин, сайд нарынхаа гар дээр том ажлуудыг даатган, улс орны нутаг дэвсгэрийг өргөжүүлж, Хархорумыг босгосон.",
+ st:["Бие даасан, бүтээлч орчин бүрдүүлнэ","Хүмүүст бүрэн итгэнэ","Хяналтаар дарамтлахгүй"],wk:["Чиглэл, хариуцлага бүдгэрч болно","Шинэ гишүүнд дэмжлэг дутаж магадгүй"],tip:"Долоо хоног бүр богино уулзалт хийж, зорилгоо баталгаажуулаарай."},
+V:{n:"Александр Македонский",e:"🚀",t:"Урам хайрлагч удирдагч",s:"Чи том алсын хараатай, өөрөө тэргүүлж явж, хүмүүсийг тэр зорилгод нь татан оруулдаг удирдагч юм. Македонский цэргийнхээ өмнө өөрөө тулалдаж, бараг боломжгүй санагдсан аян дайныг даван туулсан шиг чи ч багаа өөрийгөө давахад нь урамшуулна.",
+ st:["Алсын хараагаар багаа дагуулна","Өөрийн үлгэр жишээгээр удирдана","Хүмүүсийн өсөлтийг дэмжинэ"],wk:["Өдөр тутмын жижиг ажил орхигдож болно","Өөртөө болон бусдад хэт их шаардана"],tip:"Алсын хараагаа долоо хоног тутмын тодорхой алхмуудад хуваагаарай."}
+};
+var S=[
+{s:"Баасан гарагт хүлээлгэж өгөх бүлгийн төсөл дээр Бат, Сараа хоёр хэсгээ хийгээгүй байна. Өнөөдөр Лхагва.",o:[["A","Хэн юуг хэдийд дуусгахыг би тогтоогоод, маргааш шалгана"],["D","Бүгдээрээ уулзаж, юу саад болж байгааг сонсоод хамт төлөвлөнө"],["L","Хүн бүр өөрийнхөө хэсгийг мэднэ. Би тулгахгүй, хэрэгтэй бол асуух байх"],["V","Төсөл яагаад чухал бол гэдгийг ярьж, би өөрөө эхлээд хийж үзүүлнэ"]]},
+{s:"Найзуудтайгаа амралтаар явахаар болсон ч хэн ч юу ч төлөвлөөгүй байна. Групп чат чимээгүй.",o:[["A","Маршрут, төсвөө би гаргаад бүгдэд явуулна"],["D","Чатанд санал асууж, хамгийн олон хүн сонгосныг авна"],["L","Явчихаад л харъя. Төлөвлөгөөгүй явах нь илүү сайхан"],["V","Хамгийн дурсамжтай аяллын санаа гаргаж, найзуудаа баярлуулан татна"]]},
+{s:"Багийн хоёр найз үзүүлэнгийн сэдвийн талаар зөрөөд хэрэлдэж эхэллээ.",o:[["A","Аль нь боломжтойг нь би шийдээд хэлнэ"],["D","Хоёулангийнх нь санааг сонсож, аль нь илүү тохирохыг хамт ярина"],["L","Тэд өөрсдөө л тохирох байх. Би хутгалдахгүй"],["V","Хоёр санааг нэгтгэвэл илүү сайн болно гэдгийг харуулна"]]},
+{s:"Клубт шинэ гишүүн орж ирээд буланд чимээгүй сууж байна.",o:[["A","Түүнд тодорхой үүрэг өгч, юу хийхийг хэлнэ"],["D","Хажууд нь суугаад юунд сонирхолтой болохыг нь асууна"],["L","Хүсвэл өөрөө дөхөж ирнэ. Би шахахгүй"],["V","Түүний давуу талыг олж хараад, том үүрэг даатгаж итгэл өгнө"]]},
+{s:"Шалгалтын өмнөх шөнө багийн нэг нь чатанд «би дийлэхгүй нь ээ» гэж бичжээ.",o:[["A","Юу үлдсэнийг тоолж, ажлыг дахин хуваарилна"],["D","Залгаад юу хүнд байгааг сонсож, юугаар нь туслахаа асууна"],["L","Хэрэгтэй бол өөрөө хэлнэ биз. Би хүлээнэ"],["V","«Чи чадна» гэж итгэлтэй хэлээд, хамт хийхээр санал болгоно"]]},
+{s:"Хүлээлгэж өгөхөөс 2 цагийн өмнө нэг хэсэг нь дутуу байгаа нь мэдэгдлээ.",o:[["A","Юуг заавал хийхээ сонгоод, хэн юу хийхийг яг хэлж өгнө"],["D","Бүгдээрээ 5 минут ярьж, юуг хасаад юуг үлдээхээ шийднэ"],["L","Хүн бүр өөрийнхөө хэсгийг дуусгана. Би тавьж үзье"],["V","Тайван байж, «бид амжина» гэж итгүүлээд хамт хурдан ажиллана"]]},
+{s:"Багш танай бүлгийн ажлыг шүүмжиллээ. Бүгд сэтгэл дундуур байна.",o:[["A","Алдааг би шууд засаж, засах ажлыг хуваарилна"],["D","Хүн бүрийн санааг сонсоод юуг хэрхэн засахаа хамтдаа шийднэ"],["L","Хүн бүр өөрийн хэсгээ ямар засахаа мэднэ"],["V","Алдааг сургамж болгож, дараагийнхыг илүү сайн хийхэд нь урамшуулна"]]},
+{s:"Төсөл өндөр дүнтэй боллоо. Багийнхан чамаас хэдэн үг хүсэж байна.",o:[["A","«Төлөвлөгөөгөө чанд дагасандаа ингэж амжилтад хүрлээ»"],["D","«Бүгд хамтдаа шийдэж, оролцсоноороо ингэж болсон»"],["L","«Хүн бүр өөрийн хэсгээ сайн хийсэн. Баярлалаа»"],["V","«Бид их зүйлийг давлаа. Энэ бол зүгээр эхлэл»"]]}
+];
+var TB={q:"Сүүлийн асуулт: Багийн ажилд чамд хамгийн чухал нь юу вэ?",o:{A:"Дэг журам",D:"Нэгдэл",L:"Эрх чөлөө",V:"Алсын хараа"}};
+var st,app=document.getElementById("app");
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function start(){st={i:0,sc:{A:0,D:0,L:0,V:0}};
+ app.innerHTML='<div class="emo">🎮</div><h1>Чи ямар удирдагч вэ?</h1><p>Бүлгийн ажил, найзуудын аялал, клуб зэрэг оюутны амьдралд тохиолддог 8 нөхцөл байна. Тэр бүрд юу хийхээ сонгоод, түүхэн ямар удирдагчтай төстэйгөө мэдээрэй.</p><p>Зөв, буруу хариулт байхгүй. Өөрт хамгийн ойр санагдсаныг нь сонгоорой.</p><button class="go" id="go">Нисэх 🚀</button>';
+ document.getElementById("go").onclick=ask}
+function ask(){
+ if(st.i>=S.length)return finish();
+ var q=S[st.i];
+ var h='<div class="meta">Түвшин '+(st.i+1)+' / '+S.length+'</div><div class="bar"><i style="width:'+(st.i/S.length*100)+'%"></i></div><div class="story">'+q.s+'</div><h2>Чи юу хийх вэ?</h2>';
+ shuffle(q.o).forEach(function(o){h+='<button class="opt" data-k="'+o[0]+'">'+o[1]+'</button>'});
+ app.innerHTML=h;
+ app.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){st.sc[b.dataset.k]++;st.i++;ask()}})}
+function finish(){
+ var m=Math.max(st.sc.A,st.sc.D,st.sc.L,st.sc.V);
+ var top=Object.keys(st.sc).filter(function(k){return st.sc[k]===m});
+ if(top.length>1)return tie(top);
+ show(top[0])}
+function tie(top){
+ var h='<div class="meta">Сүүлийн түвшин</div><div class="bar"><i style="width:100%"></i></div><h2>'+TB.q+'</h2>';
+ shuffle(top).forEach(function(k){h+='<button class="opt" data-k="'+k+'">'+TB.o[k]+'</button>'});
+ app.innerHTML=h;
+ app.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){show(b.dataset.k)}})}
+function show(k){
+ var t=T[k];
+ var h='<div class="emo">'+t.e+'</div><span class="tag">Таны удирдагч</span><h1>'+t.n+'</h1><div class="meta">'+t.t+'</div><p style="color:var(--tx)">'+t.s+'</p>';
+ h+='<h3>Давуу тал</h3><ul>'+t.st.map(function(x){return'<li>'+x+'</li>'}).join("")+'</ul>';
+ h+='<h3>Анхаарах зүйл</h3><ul>'+t.wk.map(function(x){return'<li>'+x+'</li>'}).join("")+'</ul>';
+ h+='<div class="twin"><b>Зөвлөгөө:</b> '+t.tip+'</div><button class="sec" id="again">Дахин нисэх</button>';
+ app.innerHTML=h;document.getElementById("again").onclick=start}
+// starfield
+(function(){var c=document.getElementById("sky"),x=c.getContext("2d"),w,h,s=[],rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ function rs(){w=c.width=innerWidth;h=c.height=innerHeight;s=[];for(var i=0;i<90;i++)s.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+.3,v:Math.random()*.25+.05,c:Math.random()<.2?"#ff3df2":(Math.random()<.4?"#00e5ff":"#ffffff")})}
+ function dr(){x.clearRect(0,0,w,h);s.forEach(function(p){x.fillStyle=p.c;x.globalAlpha=.4+p.r/2.5;x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fill();if(!rm){p.y+=p.v;if(p.y>h)p.y=0}});if(!rm)requestAnimationFrame(dr)}
+ rs();dr();addEventListener("resize",function(){rs();if(rm)dr()})})();
+start();
+</script>
+</body>
+</html>
